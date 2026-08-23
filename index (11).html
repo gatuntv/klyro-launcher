@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klyro Launcher — Tu Minecraft. Tu forma de jugar.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --black: #000000;
+  --near-black: #0a0a0c;
+  --panel-dark: #131316;
+  --white: #ffffff;
+  --off-white: #fafafa;
+  --gray-100: #f5f5f7;
+  --gray-300: #d2d2d7;
+  --ink: #1d1d1f;
+  --ink-soft: rgba(29,29,31,0.64);
+  --ink-faint: rgba(29,29,31,0.44);
+  --pale: #f5f5f7;
+  --pale-soft: rgba(245,245,247,0.72);
+  --pale-faint: rgba(245,245,247,0.5);
+  --accent-1: #5e5ce6;
+  --accent-2: #0a84ff;
+  --radius-xl: 32px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+::selection { background: rgba(94,92,230,0.28); }
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+  background: var(--white);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.eyebrow {
+  font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+  text-transform: uppercase; opacity: 0.55; margin-bottom: 14px;
+}
+
+section { position: relative; padding: 140px 24px; }
+.inner { max-width: 1100px; margin: 0 auto; }
+.center { text-align: center; }
+
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+
+/* ============ NAV ============ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px 24px;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  transition: background .3s ease;
+}
+.nav-title { font-size: 14px; font-weight: 600; color: var(--pale); letter-spacing: -0.01em; }
+
+/* ============ HERO ============ */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(94,92,230,0.35), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 85% 90%, rgba(10,132,255,0.18), transparent 60%),
+    var(--near-black);
+  color: var(--pale);
+  padding-top: 90px;
+  overflow: hidden;
+}
+.hero-inner { max-width: 760px; padding: 0 24px; position: relative; z-index: 2; }
+.hero .eyebrow { color: var(--pale-soft); opacity: 1; }
+.hero h1 {
+  font-size: clamp(44px, 8vw, 84px);
+  background: linear-gradient(180deg, #ffffff 0%, #d7d9ff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 22px;
+}
+.hero p.sub {
+  font-size: clamp(17px, 2.4vw, 21px);
+  color: var(--pale-soft);
+  max-width: 560px; margin: 0 auto 44px;
+  line-height: 1.6;
+}
+
+.cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 26px; border-radius: 999px;
+  font-size: 15px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+  border: 1px solid transparent;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  box-shadow: 0 8px 24px rgba(94,92,230,0.35);
+}
+.btn-primary:hover { box-shadow: 0 10px 30px rgba(94,92,230,0.5); transform: translateY(-1px); }
+.btn-ghost {
+  background: rgba(255,255,255,0.08);
+  color: var(--pale);
+  border-color: rgba(255,255,255,0.18);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.14); }
+
+.scroll-cue {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  width: 22px; height: 34px; border: 2px solid rgba(245,245,247,0.35);
+  border-radius: 14px; z-index: 2;
+}
+.scroll-cue::before {
+  content: ""; position: absolute; top: 6px; left: 50%; width: 3px; height: 8px;
+  background: rgba(245,245,247,0.7); border-radius: 2px; transform: translateX(-50%);
+  animation: cue 1.8s ease-in-out infinite;
+}
+@keyframes cue { 0%,100% { opacity: 1; transform: translate(-50%,0); } 50% { opacity: 0.3; transform: translate(-50%,6px); } }
+
+/* ============ FEATURE INTRO ============ */
+.features-head { text-align: center; max-width: 620px; margin: 0 auto 64px; }
+.features-head h2 { font-size: clamp(30px, 4.4vw, 46px); }
+.features-head p { font-size: 18px; color: var(--ink-soft); margin-top: 16px; line-height: 1.55; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card {
+  background: var(--gray-100);
+  border-radius: var(--radius-lg);
+  padding: 32px 26px;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+.card .icon {
+  width: 46px; height: 46px; margin-bottom: 20px;
+  border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(94,92,230,0.12), rgba(10,132,255,0.1));
+}
+.card .icon svg { width: 23px; height: 23px; stroke: var(--accent-1); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.card h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 8px; }
+.card p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.55; }
+
+/* ============ SPOTLIGHT (dark) ============ */
+.spotlight-dark {
+  background: var(--near-black);
+  color: var(--pale);
+}
+.spotlight { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.spotlight.reverse { grid-template-columns: 1fr 1fr; }
+.spotlight.reverse .visual { order: 2; }
+.spotlight.reverse .text { order: 1; }
+.spotlight .eyebrow { color: var(--accent-2); opacity: 1; }
+.spotlight-dark .eyebrow { color: #9d9cff; }
+.spotlight h2 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 18px; }
+.spotlight p { font-size: 17px; line-height: 1.65; }
+.spotlight-dark p { color: var(--pale-soft); }
+.spotlight p { color: var(--ink-soft); }
+
+/* Mockup: "version manager" card stack (visual, no logo) */
+.mockup {
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+}
+.mockup-row {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+}
+.mockup-row:last-child { margin-bottom: 0; }
+.mockup-dot { width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; }
+.mockup-row:nth-child(1) .mockup-dot { background: linear-gradient(135deg,#5e5ce6,#0a84ff); }
+.mockup-row:nth-child(2) .mockup-dot { background: linear-gradient(135deg,#ff9f0a,#ff5e5e); }
+.mockup-row:nth-child(3) .mockup-dot { background: linear-gradient(135deg,#34c759,#0acfa0); }
+.mockup-row:nth-child(4) .mockup-dot { background: linear-gradient(135deg,#bf5af2,#5e5ce6); }
+.mockup-lines { flex: 1; }
+.mockup-line1 { height: 9px; width: 62%; background: rgba(255,255,255,0.55); border-radius: 5px; margin-bottom: 7px; }
+.mockup-line2 { height: 7px; width: 38%; background: rgba(255,255,255,0.25); border-radius: 5px; }
+.mockup-tag { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.18); padding: 4px 9px; border-radius: 999px; flex-shrink: 0; }
+
+/* Mockup light variant */
+.mockup-light {
+  background: linear-gradient(160deg, #ffffff, #f2f2f5);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+}
+.mockup-light .mockup-row { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.06); }
+.mockup-light .mockup-line1 { background: rgba(29,29,31,0.75); }
+.mockup-light .mockup-line2 { background: rgba(29,29,31,0.3); }
+.mockup-light .mockup-tag { color: rgba(29,29,31,0.5); border-color: rgba(29,29,31,0.16); }
+
+/* Fanned pack cards for modpacks spotlight */
+.fan { position: relative; height: 280px; display: flex; align-items: center; justify-content: center; }
+.fan-card {
+  position: absolute; width: 180px; height: 220px; border-radius: 20px;
+  background: linear-gradient(160deg, #ffffff, #eef0f5);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.12);
+  padding: 18px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+}
+.fan-card:nth-child(1) { transform: rotate(-14deg) translateX(-70px); z-index: 1; }
+.fan-card:nth-child(2) { transform: rotate(0deg) translateY(-12px); z-index: 2; }
+.fan-card:nth-child(3) { transform: rotate(14deg) translateX(70px); z-index: 1; }
+.fan-card .sw { width: 100%; height: 90px; border-radius: 12px; margin-bottom: 10px; }
+.fan-card:nth-child(1) .sw { background: linear-gradient(135deg,#34c759,#0acfa0); }
+.fan-card:nth-child(2) .sw { background: linear-gradient(135deg,#5e5ce6,#0a84ff); }
+.fan-card:nth-child(3) .sw { background: linear-gradient(135deg,#ff9f0a,#ff5e5e); }
+.fan-card .fan-line1 { height: 8px; width: 70%; background: rgba(29,29,31,0.7); border-radius: 4px; }
+.fan-card .fan-line2 { height: 6px; width: 45%; background: rgba(29,29,31,0.28); border-radius: 4px; }
+
+/* ============ LOADERS BAND ============ */
+.loaders-band { background: var(--gray-100); text-align: center; }
+.loaders-band h2 { font-size: clamp(26px, 3.6vw, 38px); margin-bottom: 12px; }
+.loaders-band p { color: var(--ink-soft); font-size: 16px; margin-bottom: 40px; }
+.loaders-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.loader-pill {
+  font-size: 14.5px; font-weight: 700; padding: 12px 22px; border-radius: 999px;
+  background: var(--white); box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* ============ PLATFORM STRIP ============ */
+.platform-strip {
+  background: var(--near-black); color: var(--pale); text-align: center;
+}
+.platform-strip h2 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 8px; }
+.platform-strip p { color: var(--pale-soft); font-size: 16px; margin-bottom: 48px; }
+.platform-icons { display: flex; gap: 60px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.platform-icons .p-item { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.platform-icons img { width: 54px; height: 54px; filter: invert(1) brightness(1.6); opacity: 0.92; }
+.platform-icons span { font-size: 14px; font-weight: 600; color: var(--pale-soft); }
+
+/* ============ DOWNLOAD ============ */
+.download { background: var(--white); text-align: center; }
+.download h2 { font-size: clamp(30px, 4.6vw, 48px); margin-bottom: 14px; }
+.download p.sub { color: var(--ink-soft); font-size: 17px; margin-bottom: 48px; }
+
+.dl-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.dl-card {
+  width: 300px; padding: 36px 28px; border-radius: var(--radius-lg);
+  background: var(--gray-100);
+  text-align: left;
+  text-decoration: none; color: var(--ink);
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
+  position: relative; overflow: hidden;
+}
+.dl-card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px rgba(0,0,0,0.14); background: #eef0f5; }
+.dl-card img { width: 40px; height: 40px; margin-bottom: 22px; }
+.dl-card h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+.dl-card p { font-size: 14px; color: var(--ink-soft); margin-bottom: 20px; line-height: 1.5; }
+.dl-card .dl-arrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 700; color: var(--accent-1);
+}
+.dl-card .dl-arrow svg { width: 14px; height: 14px; transition: transform .25s ease; }
+.dl-card:hover .dl-arrow svg { transform: translateX(4px); }
+
+.note { font-size: 13px; color: var(--ink-faint); margin-top: 32px; }
+
+.dl-count {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 999px;
+  background: var(--gray-100); color: var(--ink);
+  font-size: 14px; font-weight: 700; letter-spacing: -0.01em;
+  margin-bottom: 40px;
+}
+.dl-count svg { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+.dl-count .dl-count-num { color: var(--accent-1); }
+.dl-count.is-loading .dl-count-num { opacity: 0.35; }
+
+/* ============ CLOSING ============ */
+.closing {
+  background: linear-gradient(180deg, var(--near-black), #000000);
+  color: var(--pale); text-align: center;
+}
+.closing h2 { font-size: clamp(30px, 5vw, 50px); max-width: 680px; margin: 0 auto 20px; }
+.closing p { color: var(--pale-soft); font-size: 17px; max-width: 560px; margin: 0 auto; line-height: 1.65; }
+
+/* ============ FOOTER ============ */
+footer { background: var(--black); color: var(--pale-faint); text-align: center; padding: 40px 24px; font-size: 12.5px; }
+footer .foot-title { color: var(--pale-soft); font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+
+/* ============ Reveal on scroll ============ */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .orbit, .scroll-cue::before { animation: none; }
+}
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .spotlight, .spotlight.reverse { grid-template-columns: 1fr; gap: 40px; }
+  .spotlight.reverse .visual, .spotlight.reverse .text { order: initial; }
+  section { padding: 96px 20px; }
+  .platform-icons { gap: 36px; }
+}
+</style>
+</head>
+<body>
+
+<nav><span class="nav-title">Klyro Launcher</span></nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Klyro Launcher</p>
+    <h1>Tu Minecraft.<br>Tu forma de jugar.</h1>
+    <p class="sub">Un launcher moderno para Minecraft, pensado para que instalar, organizar y jugar tus versiones favoritas sea más fácil y más rápido.</p>
+    <div class="cta-row">
+      <a href="#download" class="btn btn-primary">Descargar Klyro</a>
+      <a href="#features" class="btn btn-ghost">Ver qué ofrece</a>
+    </div>
+  </div>
+  <div class="scroll-cue"></div>
+</section>
+
+<!-- ============ FEATURES GRID ============ -->
+<section id="features">
+  <div class="inner">
+    <div class="features-head reveal">
+      <p class="eyebrow" style="opacity:0.5;">¿Qué ofrece Klyro?</p>
+      <h2>Todo lo que necesitas, en un solo lugar.</h2>
+      <p>Una interfaz limpia y sencilla que reúne todo lo necesario para empezar a jugar sin complicaciones.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M7 9h10a4 4 0 0 1 4 4v3a2.5 2.5 0 0 1-4.6 1.4L15 15H9l-1.4 2.4A2.5 2.5 0 0 1 3 15.9V13a4 4 0 0 1 4-4Z"/><path d="M8 12v2M7 13h2"/><circle cx="16.2" cy="11.7" r=".6" fill="currentColor" stroke="none"/><circle cx="18" cy="13.3" r=".6" fill="currentColor" stroke="none"/></svg></span>
+        <h3>Soporte para Minecraft</h3>
+        <p>Gestiona tus versiones y perfiles desde un solo lugar, sin saltar entre carpetas ni configuraciones sueltas.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M9 4.5h4a1.5 1.5 0 0 1 0 3 1.5 1.5 0 0 0 0 3h4a1 1 0 0 1 1 1v4a1.5 1.5 0 0 1-3 0 1.5 1.5 0 0 0-3 0v.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1.5 1.5 0 0 0-3 0 1.5 1.5 0 0 1 0-3A1.5 1.5 0 0 0 3 6a1.5 1.5 0 0 1 3 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-.5a1 1 0 0 1 1-1Z"/></svg></span>
+        <h3>Loaders al elegir</h3>
+        <p>Vanilla, Fabric, Forge, Quilt o NeoForge — instalá el que necesites en un par de clics.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>
+        <h3>Modpacks y mods</h3>
+        <p>Organiza tus instalaciones y configuraciones fácilmente, e importá modpacks ya armados.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6.5 7-6.5s7 2.9 7 6.5"/></svg></span>
+        <h3>Perfiles personalizados</h3>
+        <p>Crea distintas configuraciones para cada forma de jugar: survival, modded, con amigos, o competitivo.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5 19 4M16 7l2 2M19 4l1.5 1.5"/></svg></span>
+        <h3>Cuenta oficial</h3>
+        <p>Inicia sesión con tu cuenta de Microsoft/Xbox como en el launcher original, sin pasos extra.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M15.5 6.2a3 3 0 0 1 0 5.8M18 13.6c2 .6 3.2 2.4 3.2 5.4"/></svg></span>
+        <h3>Amigos en vivo</h3>
+        <p>Mirá quién está online, chateá y coordiná partidas sin salir del launcher.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h5.5L11 21l8-10.5h-5.5L13 3Z"/></svg></span>
+        <h3>Rápido y ligero</h3>
+        <p>Diseñado para abrir e iniciar el juego de forma fluida, sin procesos innecesarios de por medio.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="1.5"/><path d="M2 19h20M9.5 19 10 16h4l.5 3"/></svg></span>
+        <h3>Multiplataforma</h3>
+        <p>Disponible para Windows y Linux, con la misma experiencia en ambos sistemas.</p>
+      </div>
+      <div class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3.5c-4.7 0-8.5 3.6-8.5 8 0 3.3 2.5 4.3 4 4.3.9 0 1.2-.5 1.2-1s-.3-.9-.3-1.7c0-1.6 1.4-2.9 3.6-2.9 3 0 4.9 1.7 4.9 4.1 0 3.1-2.4 5.2-6 5.2h-.3"/><circle cx="8.5" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9.5" r=".9" fill="currentColor" stroke="none"/></svg></span>
+        <h3>Interfaz moderna</h3>
+        <p>Una experiencia limpia, intuitiva y pensada de punta a punta para jugar Minecraft.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPOTLIGHT: Versiones ============ -->
+<section class="spotlight-dark">
+  <div class="inner spotlight reveal">
+    <div class="text">
+      <p class="eyebrow">Organización</p>
+      <h2>Cada versión, cada perfil, ordenado.</h2>
+      <p>Sin carpetas sueltas ni configuraciones perdidas. Klyro agrupa tus instalaciones — con su loader, sus mods y su propio perfil — en tarjetas claras que podés abrir con un clic.</p>
+    </div>
+    <div class="visual">
+      <div class="mockup">
+        <div class="mockup-row"><div class="mockup-dot"></div><div class="mockup-lines"><div class="mockup-line1"></div><div class="mockup-line2"></div></div><span class="mockup-tag">FABRIC</span></div>
+        <div class="mockup-row"><div class="mockup-dot"></div><div class="mockup-lines"><div class="mockup-line1"></div><div class="mockup-line2"></div></div><span class="mockup-tag">FORGE</span></div>
+        <div class="mockup-row"><div class="mockup-dot"></div><div class="mockup-lines"><div class="mockup-line1"></div><div class="mockup-line2"></div></div><span class="mockup-tag">VANILLA</span></div>
+        <div class="mockup-row"><div class="mockup-dot"></div><div class="mockup-lines"><div class="mockup-line1"></div><div class="mockup-line2"></div></div><span class="mockup-tag">QUILT</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPOTLIGHT: Modpacks ============ -->
+<section>
+  <div class="inner spotlight reverse reveal">
+    <div class="visual">
+      <div class="fan">
+        <div class="fan-card"><div class="sw"></div><div class="fan-line1"></div><div class="fan-line2"></div></div>
+        <div class="fan-card"><div class="sw"></div><div class="fan-line1"></div><div class="fan-line2"></div></div>
+        <div class="fan-card"><div class="sw"></div><div class="fan-line1"></div><div class="fan-line2"></div></div>
+      </div>
+    </div>
+    <div class="text">
+      <p class="eyebrow">Modpacks</p>
+      <h2>Traé tus modpacks, listos para jugar.</h2>
+      <p>Importá paquetes ya armados o exportá los tuyos propios para compartirlos. Cada modpack queda organizado como una instalación más, con todo lo que necesita para correr.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOADERS BAND ============ -->
+<section class="loaders-band">
+  <div class="inner center reveal">
+    <h2>Compatible con todos los loaders principales</h2>
+    <p>Elegí el que tu versión o tus mods necesiten.</p>
+    <div class="loaders-row">
+      <span class="loader-pill">Vanilla</span>
+      <span class="loader-pill">Fabric</span>
+      <span class="loader-pill">Forge</span>
+      <span class="loader-pill">Quilt</span>
+      <span class="loader-pill">NeoForge</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLATFORM STRIP ============ -->
+<section class="platform-strip">
+  <div class="inner center reveal">
+    <h2>Un launcher, dos sistemas.</h2>
+    <p>La misma experiencia, sin importar dónde juegues.</p>
+    <div class="platform-icons">
+      <div class="p-item"><img src="data:image/png;base64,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" alt="Windows"><span>Windows</span></div>
+      <div class="p-item"><img src="data:image/png;base64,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" alt="Linux"><span>Linux</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="download" id="download">
+  <div class="inner center">
+    <div class="reveal">
+      <h2>Descarga Klyro</h2>
+      <p class="sub">Elige tu sistema operativo y empieza a jugar.</p>
+    </div>
+    <div class="reveal" style="display:flex; justify-content:center;">
+      <span class="dl-count is-loading" id="dlCount">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+        <span><span class="dl-count-num" id="dlCountNum">—</span> descargas</span>
+      </span>
+    </div>
+    <div class="dl-grid reveal">
+      <a class="dl-card" href="#" id="btnWin">
+        <img src="data:image/png;base64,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" alt="Windows">
+        <h3>Windows</h3>
+        <p>Descarga el instalador .exe y comenzá a usar Klyro en tu PC.</p>
+        <span class="dl-arrow">Descargar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="dl-card" href="#" id="btnLinux">
+        <img src="data:image/png;base64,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" alt="Linux">
+        <h3>Linux</h3>
+        <p>Descargá la versión compatible con tu distribución y configurá Klyro.</p>
+        <span class="dl-arrow">Descargar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+    <p class="note">Versión 0.1.0 — reemplazá los links de descarga una vez subas los instaladores.</p>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="closing">
+  <div class="inner reveal">
+    <h2>Hecho para jugadores.</h2>
+    <p>Klyro nace de una idea simple: hacer que jugar Minecraft sea más sencillo. Sin menús innecesarios, sin configuraciones complicadas. Solo abrí Klyro, elegí cómo querés jugar, y disfrutá.</p>
+  </div>
+</section>
+
+<footer>
+  <p class="foot-title">Klyro Launcher</p>
+  <p>Minecraft, a tu manera.</p>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  els.forEach(el => io.observe(el));
+
+  // ============ GitHub Releases: contador de descargas + links ============
+  // Reemplazá estos dos valores por tu usuario/organización y el nombre del repo.
+  const GITHUB_OWNER = 'TU-USUARIO';
+  const GITHUB_REPO  = 'klyro-launcher';
+
+  (async function setupDownloads() {
+    const countEl = document.getElementById('dlCount');
+    const numEl = document.getElementById('dlCountNum');
+    const btnWin = document.getElementById('btnWin');
+    const btnLinux = document.getElementById('btnLinux');
+
+    try {
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases`);
+      if (!res.ok) throw new Error('GitHub API ' + res.status);
+      const releases = await res.json();
+
+      // Sumar las descargas de TODOS los assets de TODAS las releases.
+      let total = 0;
+      const assets = [];
+      for (const release of releases) {
+        for (const asset of (release.assets || [])) {
+          total += asset.download_count || 0;
+          assets.push(asset);
+        }
+      }
+
+      numEl.textContent = total.toLocaleString('es-AR');
+      countEl.classList.remove('is-loading');
+
+      // Apuntar cada botón al asset más reciente que matchee la extensión.
+      const findAsset = (regex) => assets.find(a => regex.test(a.name));
+      const winAsset = findAsset(/\.exe$/i);
+      const linuxAsset = findAsset(/\.AppImage$/i) || findAsset(/\.deb$/i);
+
+      if (winAsset) btnWin.href = winAsset.browser_download_url;
+      if (linuxAsset) btnLinux.href = linuxAsset.browser_download_url;
+
+      // Si no hay ninguna release todavía, mandar a la página de Releases.
+      if (!winAsset && !linuxAsset) {
+        const releasesUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
+        btnWin.href = releasesUrl;
+        btnLinux.href = releasesUrl;
+      }
+    } catch (err) {
+      console.error('No se pudo consultar GitHub Releases:', err);
+      countEl.querySelector('span').textContent = 'Ver en GitHub';
+      countEl.classList.remove('is-loading');
+      const releasesUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
+      btnWin.href = releasesUrl;
+      btnLinux.href = releasesUrl;
+    }
+  })();
+</script>
+
+</body>
+</html>
